@@ -1,4 +1,5 @@
 const localeData = window.WORKOUT_LOCALES;
+const nowLocaleData = window.WORKOUT_NOW_LOCALES;
 const SITE_URL = "https://shouldiworkout.today";
 const supportedLanguages = Object.keys(localeData);
 const CONSENT_KEY = "workout-consent-v1";
@@ -32,6 +33,14 @@ const shareStoryButton = document.querySelector("#shareStoryButton");
 const shareTransparentButton = document.querySelector("#shareTransparentButton");
 const shareTextButton = document.querySelector("#shareTextButton");
 const closeSharePanel = document.querySelector("#closeSharePanel");
+const todayModeLink = document.querySelector("#todayModeLink");
+const nowModeLink = document.querySelector("#nowModeLink");
+const isNowMode = document.body.dataset.mode === "now";
+const nowSettings = document.querySelector("#nowSettings");
+const bedtimeInput = document.querySelector("#bedtimeInput");
+const BEDTIME_KEY = "workout-bedtime";
+const SLEEP_WINDOW_MINUTES = 7 * 60;
+const RECOVERY_BUFFER_MINUTES = 2 * 60;
 
 let currentIndex = -1;
 let soundOn = false;
@@ -98,14 +107,39 @@ function scheduleHeroFit() {
   window.requestAnimationFrame(fitHeroContent);
 }
 
+function parseTimeInMinutes(value) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function shouldWorkOutNow(date = new Date()) {
+  const minutes = date.getHours() * 60 + date.getMinutes();
+  const bedtime = parseTimeInMinutes(bedtimeInput.value);
+  const minutesSinceBedtime = (minutes - bedtime + 1440) % 1440;
+  const minutesUntilBedtime = (bedtime - minutes + 1440) % 1440;
+  const isExpectedSleepWindow = minutesSinceBedtime < SLEEP_WINDOW_MINUTES;
+  return !isExpectedSleepWindow && minutesUntilBedtime > RECOVERY_BUFFER_MINUTES;
+}
+
+function getActiveMotivationSet() {
+  if (!isNowMode) return { answer: localeData[currentLanguage].yes, motivations: localeData[currentLanguage].motivations };
+  const copy = nowLocaleData[currentLanguage];
+  const shouldTrain = shouldWorkOutNow();
+  return {
+    answer: shouldTrain ? copy.yes : copy.no,
+    motivations: shouldTrain ? copy.yesReasons : copy.noReasons
+  };
+}
+
 function nextMotivation() {
   preparedShareImages.clear();
-  const motivations = localeData[currentLanguage].motivations;
+  const { answer: currentAnswer, motivations } = getActiveMotivationSet();
   let next;
   do next = Math.floor(Math.random() * motivations.length);
   while (next === currentIndex && motivations.length > 1);
   currentIndex = next;
   const [text, attribution] = motivations[currentIndex];
+  answer.textContent = currentAnswer;
   message.textContent = text;
   source.textContent = `— ${attribution}`;
   scheduleHeroFit();
@@ -118,18 +152,34 @@ function nextMotivation() {
 function applyLanguage(language, updateUrl = false) {
   currentLanguage = localeData[language] ? language : "pt";
   const copy = localeData[currentLanguage];
+  const nowCopy = nowLocaleData[currentLanguage];
+  const pageTitle = isNowMode ? nowCopy.seoTitle : copy.seoTitle;
+  const pageDescription = isNowMode ? nowCopy.seoDescription : copy.seoDescription;
   document.documentElement.lang = copy.lang;
-  document.title = copy.seoTitle;
-  document.querySelector('meta[name="description"]').content = copy.seoDescription;
-  document.querySelector("#ogTitle").content = copy.seoTitle;
-  document.querySelector("#ogDescription").content = copy.seoDescription;
-  document.querySelector("#twitterTitle").content = copy.seoTitle;
-  document.querySelector("#twitterDescription").content = copy.seoDescription;
-  const canonicalUrl = `${SITE_URL}/${currentLanguage}`;
+  document.title = pageTitle;
+  document.querySelector('meta[name="description"]').content = pageDescription;
+  document.querySelector("#ogTitle").content = pageTitle;
+  document.querySelector("#ogDescription").content = pageDescription;
+  document.querySelector("#twitterTitle").content = pageTitle;
+  document.querySelector("#twitterDescription").content = pageDescription;
+  const canonicalUrl = `${SITE_URL}/${currentLanguage}${isNowMode ? "/now" : ""}`;
   document.querySelector("#canonicalLink").href = canonicalUrl;
   document.querySelector("#ogUrl").content = canonicalUrl;
-  document.querySelector("#answer").textContent = copy.yes;
-  document.querySelector("#eyebrowText").textContent = copy.eyebrow;
+  document.querySelector("#answer").textContent = isNowMode ? nowCopy.yes : copy.yes;
+  document.querySelector("#eyebrowText").textContent = isNowMode ? nowCopy.question : copy.eyebrow;
+  todayModeLink.textContent = nowCopy.todayLabel;
+  nowModeLink.textContent = nowCopy.nowLabel;
+  document.querySelector("#bedtimeLabel").textContent = nowCopy.bedtimeLabel;
+  document.querySelector("#bedtimeHint").textContent = nowCopy.bedtimeHint;
+  todayModeLink.href = `/${currentLanguage}`;
+  nowModeLink.href = `/${currentLanguage}/now`;
+  if (isNowMode) {
+    todayModeLink.removeAttribute("aria-current");
+    nowModeLink.setAttribute("aria-current", "page");
+  } else {
+    todayModeLink.setAttribute("aria-current", "page");
+    nowModeLink.removeAttribute("aria-current");
+  }
   document.querySelector("#nextText").textContent = copy.next;
   document.querySelector("#instructionText").textContent = copy.instruction;
   document.querySelector("#spaceText").textContent = copy.space;
@@ -168,7 +218,7 @@ function applyLanguage(language, updateUrl = false) {
       localUrl.searchParams.set("lang", currentLanguage);
       history.pushState({ language: currentLanguage }, "", localUrl);
     } else {
-      history.pushState({ language: currentLanguage }, "", `/${currentLanguage}`);
+      history.pushState({ language: currentLanguage }, "", `/${currentLanguage}${isNowMode ? "/now" : ""}`);
     }
   }
   updateThemeButtons();
@@ -308,12 +358,13 @@ async function createStoryImage(transparent = false) {
 
   context.fillStyle = muted;
   context.font = "800 24px Arial, sans-serif";
-  drawText(localeData[currentLanguage].eyebrow.toUpperCase(), 72, 285, 4);
+  const shareQuestion = isNowMode ? nowLocaleData[currentLanguage].question : localeData[currentLanguage].eyebrow;
+  drawText(shareQuestion.toUpperCase(), 72, 285, 4);
   context.fillRect(72, 320, 936, 2);
 
   context.fillStyle = foreground;
   context.font = "900 500px Impact, Arial Black, sans-serif";
-  drawText(localeData[currentLanguage].yes, 55, 800, 14);
+  drawText(answer.textContent, 55, 800, 14);
 
   context.font = "900 76px Arial, sans-serif";
   const lines = wrapCanvasText(context, message.textContent, 930);
@@ -365,7 +416,7 @@ function downloadStoryImage(blob, transparent = false) {
 }
 
 async function shareImage(transparent = false) {
-  const text = `Should I Work Out Today? ${localeData[currentLanguage].yes} ${message.textContent}`;
+  const text = `${isNowMode ? "Should I Work Out Now?" : "Should I Work Out Today?"} ${answer.textContent} ${message.textContent}`;
   const key = getShareImageKey(transparent);
   const blob = preparedShareImages.get(key) || await createStoryImage(transparent);
   const filename = transparent ? "should-i-work-out-today-transparent.png" : "should-i-work-out-today-story.png";
@@ -379,8 +430,8 @@ async function shareImage(transparent = false) {
 }
 
 async function shareTextOnly() {
-  const canonicalUrl = `${SITE_URL}/${currentLanguage}`;
-  const text = `Should I Work Out Today? ${localeData[currentLanguage].yes} ${message.textContent}`;
+  const canonicalUrl = `${SITE_URL}/${currentLanguage}${isNowMode ? "/now" : ""}`;
+  const text = `${isNowMode ? "Should I Work Out Now?" : "Should I Work Out Today?"} ${answer.textContent} ${message.textContent}`;
   if (navigator.share) return navigator.share({ title: "Should I Work Out Today?", text, url: canonicalUrl });
   const completeText = `${text} — ${canonicalUrl}`;
   try {
@@ -470,6 +521,13 @@ if (savedConsent) applyConsent(savedConsent);
 else if (OPTIONAL_SERVICES_ENABLED) openConsentPanel();
 
 languageSelect.addEventListener("change", (event) => applyLanguage(event.target.value, true));
+bedtimeInput.value = localStorage.getItem(BEDTIME_KEY) || "23:00";
+nowSettings.hidden = !isNowMode;
+bedtimeInput.addEventListener("change", () => {
+  localStorage.setItem(BEDTIME_KEY, bedtimeInput.value);
+  currentIndex = -1;
+  nextMotivation();
+});
 window.addEventListener("popstate", () => {
   const language = window.location.protocol === "file:"
     ? new URLSearchParams(window.location.search).get("lang")
@@ -479,3 +537,12 @@ window.addEventListener("popstate", () => {
 window.addEventListener("resize", scheduleHeroFit);
 if (document.fonts?.ready) document.fonts.ready.then(scheduleHeroFit);
 applyLanguage(currentLanguage);
+if (isNowMode) {
+  window.setInterval(() => {
+    const expectedAnswer = shouldWorkOutNow() ? nowLocaleData[currentLanguage].yes : nowLocaleData[currentLanguage].no;
+    if (answer.textContent !== expectedAnswer) nextMotivation();
+  }, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) nextMotivation();
+  });
+}

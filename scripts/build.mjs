@@ -58,32 +58,53 @@ const context = vm.createContext({ window: {} });
 for (const language of languages) {
   const localeScript = await readFile(path.join(source, "locales", `${language}.js`), "utf8");
   vm.runInContext(localeScript, context);
+  const nowLocaleScript = await readFile(path.join(source, "locales", "now", `${language}.js`), "utf8");
+  vm.runInContext(nowLocaleScript, context);
 }
 
-for (const language of languages) {
+async function buildLocalizedPage(language, mode = "today") {
   const locale = context.window.WORKOUT_LOCALES[language];
-  const [initialMessage, initialSource] = locale.motivations[0];
-  const canonical = `https://shouldiworkout.today/${language}`;
+  const nowLocale = context.window.WORKOUT_NOW_LOCALES[language];
+  const isNow = mode === "now";
+  const motivations = isNow ? nowLocale.yesReasons : locale.motivations;
+  const [initialMessage, initialSource] = motivations[0];
+  const title = isNow ? nowLocale.seoTitle : locale.seoTitle;
+  const description = isNow ? nowLocale.seoDescription : locale.seoDescription;
+  const canonical = `https://shouldiworkout.today/${language}${isNow ? "/now" : ""}`;
   let html = template
     .replace(/<html lang="[^"]+">/, `<html lang="${locale.lang}">`)
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(locale.seoTitle)}</title>`);
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
 
-  html = replaceAttribute(html, "metaDescription", "content", locale.seoDescription);
+  if (isNow) {
+    html = html
+      .replace("<body>", '<body data-mode="now">')
+      .replaceAll(/(href="https:\/\/shouldiworkout\.today\/(?:pt|en|es|de|it|fr|ja|ko|zh))"/g, '$1/now"')
+      .replace('href="https://shouldiworkout.today/"', 'href="https://shouldiworkout.today/now"');
+  }
+
+  html = replaceAttribute(html, "metaDescription", "content", description);
   html = replaceAttribute(html, "canonicalLink", "href", canonical);
-  html = replaceAttribute(html, "ogTitle", "content", locale.seoTitle);
-  html = replaceAttribute(html, "ogDescription", "content", locale.seoDescription);
+  html = replaceAttribute(html, "ogTitle", "content", title);
+  html = replaceAttribute(html, "ogDescription", "content", description);
   html = replaceAttribute(html, "ogUrl", "content", canonical);
   html = replaceAttribute(html, "ogLocale", "content", ogLocales[language]);
-  html = replaceAttribute(html, "twitterTitle", "content", locale.seoTitle);
-  html = replaceAttribute(html, "twitterDescription", "content", locale.seoDescription);
-  html = replaceContent(html, "eyebrowText", locale.eyebrow);
-  html = replaceContent(html, "answer", locale.yes);
+  html = replaceAttribute(html, "twitterTitle", "content", title);
+  html = replaceAttribute(html, "twitterDescription", "content", description);
+  html = replaceContent(html, "eyebrowText", isNow ? nowLocale.question : locale.eyebrow);
+  html = replaceContent(html, "answer", isNow ? nowLocale.yes : locale.yes);
   html = replaceContent(html, "message", initialMessage);
   html = replaceContent(html, "source", `— ${initialSource}`);
   html = replaceContent(html, "instagramCtaText", locale.instagramCta);
   html = html.replace(`<option value="${language}">`, `<option value="${language}" selected>`);
 
-  await writeFile(path.join(output, `${language}.html`), html);
+  const file = isNow ? path.join(output, language, "now.html") : path.join(output, `${language}.html`);
+  if (isNow) await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html);
+}
+
+for (const language of languages) {
+  await buildLocalizedPage(language);
+  await buildLocalizedPage(language, "now");
 }
 
 await cp(publicDirectory, output, { recursive: true });
@@ -101,7 +122,8 @@ await cp(
 await cp(path.join(source, "privacy.html"), path.join(output, "privacy.html"));
 await cp(path.join(source, "locales"), path.join(output, "locales"), { recursive: true });
 await cp(path.join(source, "language-redirect.html"), path.join(output, "index.html"));
+await cp(path.join(source, "now-redirect.html"), path.join(output, "now.html"));
 await cp(path.join(root, "LICENSE"), path.join(output, "LICENSE"));
 await cp(path.join(root, "NOTICE"), path.join(output, "NOTICE"));
 
-console.log(`Built ${languages.length} localized pages in dist/.`);
+console.log(`Built ${languages.length * 2} localized pages in dist/.`);

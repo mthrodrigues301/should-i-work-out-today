@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="Find out whether this is a good time to work out, based on your local time." />
+    <link rel="canonical" href="https://shouldiworkout.today/now" />
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+    <title>Should I Work Out Now?</title>
+    <script>
+      (function () {
+        const supported = ["pt", "en", "es", "de", "it", "fr", "ja", "ko", "zh"];
+        const saved = localStorage.getItem("workout-language");
+        const browserLanguage = (navigator.languages || [navigator.language])
+          .map((language) => language.toLowerCase().split("-")[0])
+          .find((language) => supported.includes(language));
+        const language = supported.includes(saved) ? saved : browserLanguage || "en";
+        window.location.replace(`/${language}/now`);
+      }());
+    </script>
+  </head>
+  <body>
+    <noscript><a href="/en/now">Continue to Should I Work Out Now?</a></noscript>
+  </body>
+</html>

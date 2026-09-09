@@ -9,11 +9,13 @@ The project is inspired by the simple and playful concept behind [shouldideploy.
 ## Features
 
 - A new motivational message on every click
+- A time-aware “Should I Work Out Now?” mode based on the visitor's planned bedtime
 - Keyboard interaction with the space bar
 - Light and dark themes
 - Language preference saved in the browser
 - Browser-language detection on the first visit
 - Indexable language URLs such as `/pt`, `/en`, and `/ja`
+- Localized Now URLs such as `/pt/now`, `/en/now`, and `/ja/now`
 - Responsive layout for mobile and desktop
 - Optional interaction sound
 - Native mobile sharing when supported
@@ -40,6 +42,8 @@ The complete interface and motivational message collection are available in:
 
 The selected language and theme are stored locally and restored on the next visit.
 Opening the root domain automatically selects the closest supported browser language. A language chosen manually is reflected in the URL and takes priority on future visits.
+
+The Now mode also stores the planned bedtime locally. Its evidence basis and limitations are documented in [`docs/now-research.md`](docs/now-research.md).
 
 ## Getting started
 
