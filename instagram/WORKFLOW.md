@@ -37,7 +37,7 @@ The app source takes priority for brand changes. Existing social assets remain t
 3. Run `node scripts/instagram/render.mjs <input.json>` from the project. The renderer validates all three posts before creating JPEGs at 1080 × 1350, captions, a preview, and a manifest. A completed batch is never overwritten automatically.
 4. Open the preview and inspect every slide for clipping, accents, readability and consistency. If a batch is incomplete, repair it; never claim creation based solely on existing files. Review `manifest.json` and actual images.
 5. Write `qa.json` in that batch folder with reviewed timestamp and result. The renderer mirrors only the JPEGs and manifest into `public/social/instagram/daily/<date>/`, which is the public HTTPS source for Meta after deployment.
-6. Commit and deploy that prepared batch before its first publication slot. Batch creation and QA are not proof of publishing.
+6. Commit the prepared JPEGs and manifest only to the isolated `instagram-assets` branch before publication. Never commit them to `main`. Batch creation and QA are not proof of publishing.
 7. Report completed assets with a preview link; notify failures or required action. Do not repeat unchanged connection warnings every day.
 
 ## Initial publishing slots — hypotheses, not measured optima
@@ -46,12 +46,17 @@ The app source takes priority for brand changes. Existing social assets remain t
 - These slots prioritize the requested markets; no single time serves all English-speaking countries.
 - After connecting Insights, compare reach, saves, shares and follows per reach after 24 and 72 hours, separately by language. Compare consistent content types and rotate nearby slots over several weeks. Insufficient data must not be labeled as an optimum.
 
-## Deployment and connection still needed
+## Local publishing on demand
 
-Configure the Meta application with **Facebook Login + Instagram Graph API**. Link @shouldiworkout.today to a Facebook Page, then generate a Facebook user token with `instagram_basic`, `instagram_content_publish`, `pages_show_list` and `pages_read_engagement`. Exchange it for a long-lived token and discover the Instagram account ID through `me/accounts?fields=name,instagram_business_account`. Keep credentials in a secret store, never in this document, captions or chat.
+Publishing is initiated only from this computer, only after an explicit request from the account owner. There is no schedule and no dependency on Vercel environment variables.
 
-The project contains `api/instagram/publish.mjs`, with three Vercel scheduled calls at 12:00, 15:00 and 18:00 America/Sao_Paulo (15:00, 18:00 and 21:00 UTC). It loads the prepared public manifest, creates Instagram carousel containers, waits for processing, publishes them, and uses Redis keys per date/language to prevent duplicates. An uncertain response after the final publish call remains locked for manual reconciliation; it is never blindly retried.
+1. Copy `.instagram.local.env.example` to `.instagram.local.env`. The latter is ignored by Git; keep the long-lived Facebook Login token only there. Set `INSTAGRAM_ACCESS_TOKEN`, then confirm `INSTAGRAM_ACCOUNT_ID` and `INSTAGRAM_ASSET_BASE_URL`.
+2. The Meta API cannot fetch files stored only on the computer. Before a post, make the reviewed JPEGs and `manifest.json` available from the isolated `instagram-assets` branch. Never add those files to `main`.
+3. Inspect the prepared post without publishing it:
+   `node scripts/instagram/publish-local.mjs --date YYYY-MM-DD --slot en --dry-run`
+4. Publish only the requested carousel:
+   `node scripts/instagram/publish-local.mjs --date YYYY-MM-DD --slot en --confirm`
 
-In Vercel Project Settings → Environment Variables, add `INSTAGRAM_ACCESS_TOKEN` by typing the long-lived Facebook token directly, `INSTAGRAM_ACCOUNT_ID` from `instagram_business_account.id`, `INSTAGRAM_GRAPH_HOST=https://graph.facebook.com`, `INSTAGRAM_PUBLIC_BASE_URL=https://www.shouldiworkout.today`, and an existing or new `CRON_SECRET`. Add them to Production. The access token must never be copied into chat or source control. Deploy the project, then use the authenticated `/api/instagram/connection` endpoint to verify the username, account type and quota before one controlled publication. Store the resulting Instagram media ID/permalink after confirmed success. On the Hobby plan, Vercel starts a daily cron within its scheduled UTC hour, so the posts are scheduled in the 12h, 15h and 18h São Paulo windows rather than at an exact minute.
+The local publisher creates the carousel through `https://graph.facebook.com`, waits for Meta to finish processing it and records the result in ignored file `.instagram-publications.local.json`. It refuses to republish a recorded post. If an interrupted attempt reaches the final Meta request, it remains blocked for manual reconciliation instead of being retried blindly.
 
-The current local daily task prepares assets; the future publisher should run on an always-on service. Do not assume that the current Mac can publish while offline or that a local file URL is accessible to Meta.
+Use a long-lived Facebook Login user token with `instagram_basic`, `instagram_content_publish`, `pages_show_list` and `pages_read_engagement`; do not use the Meta app secret or an Instagram Login token. The professional Instagram account must remain linked to its Facebook Page.
