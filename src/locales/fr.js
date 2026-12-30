@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.fr = {
   "space": "ESPACE",
   "share": "PARTAGER",
   "instagramCta": "PLUS DE MOTIVATION SUR INSTAGRAM",
+  "appPromoTitle": "PRÊT ? EMPORTE TON PROGRAMME.",
+  "appPromoText": "Exercices, séries et repos sur ton téléphone. Gratuit, sans inscription. Appli en portugais.",
   "dark": "MODE SOMBRE",
   "light": "MODE CLAIR",
   "sound": "SON",

@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.es = {
   "space": "ESPACIO",
   "share": "COMPARTIR",
   "instagramCta": "MÁS MOTIVACIÓN EN INSTAGRAM",
+  "appPromoTitle": "¿VAS A ENTRENAR? LLEVA TU RUTINA.",
+  "appPromoText": "Ejercicios, series y descanso en el móvil. Gratis y sin registro. App en portugués.",
   "dark": "MODO OSCURO",
   "light": "MODO CLARO",
   "sound": "SONIDO",

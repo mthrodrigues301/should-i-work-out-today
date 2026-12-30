@@ -89,12 +89,22 @@ for (const language of languages) {
   html = replaceContent(html, "message", initialMessage);
   html = replaceContent(html, "source", `— ${initialSource}`);
   html = replaceContent(html, "instagramCtaText", locale.instagramCta);
+  html = replaceContent(html, "appPromoTitle", locale.appPromoTitle);
+  html = replaceContent(html, "appPromoText", locale.appPromoText);
   html = html.replace(`<option value="${language}">`, `<option value="${language}" selected>`);
 
   await writeFile(path.join(output, `${language}.html`), html);
 }
 
 await cp(publicDirectory, output, { recursive: true });
+await build({
+  entryPoints: [path.join(source, "scripts", "workout-analytics.js")],
+  bundle: true,
+  format: "iife",
+  minify: true,
+  outfile: path.join(output, "my-workout", "analytics.js"),
+  target: ["es2020"]
+});
 await cp(path.join(source, "styles", "main.css"), path.join(output, "styles.css"));
 await cp(path.join(source, "scripts", "app.js"), path.join(output, "script.js"));
 await cp(path.join(source, "scripts", "check-in.js"), path.join(output, "check-in.js"));

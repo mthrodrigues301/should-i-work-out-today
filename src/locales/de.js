@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.de = {
   "space": "LEERTASTE",
   "share": "TEILEN",
   "instagramCta": "MEHR MOTIVATION AUF INSTAGRAM",
+  "appPromoTitle": "BEREIT? NIMM DEINEN PLAN MIT.",
+  "appPromoText": "Übungen, Sätze und Pausen auf dem Handy. Kostenlos, ohne Anmeldung. App auf Portugiesisch.",
   "dark": "DUNKEL",
   "light": "HELL",
   "sound": "TON",

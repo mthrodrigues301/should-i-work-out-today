@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.pt = {
   "space": "ESPAÇO",
   "share": "COMPARTILHAR",
   "instagramCta": "MAIS MOTIVAÇÃO NO INSTAGRAM",
+  "appPromoTitle": "JÁ VAI TREINAR? LEVE SUA FICHA.",
+  "appPromoText": "Exercícios, séries e descanso no celular. Grátis e sem cadastro.",
   "dark": "MODO ESCURO",
   "light": "MODO CLARO",
   "sound": "SOM",

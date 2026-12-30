@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.zh = {
   "space": "空格键",
   "share": "分享",
   "instagramCta": "在INSTAGRAM获取更多动力",
+  "appPromoTitle": "准备训练？带上你的计划。",
+  "appPromoText": "在手机上管理动作、组数和休息。免费，无需注册。应用为葡萄牙语。",
   "dark": "深色模式",
   "light": "浅色模式",
   "sound": "声音",

@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.ja = {
   "space": "スペース",
   "share": "シェア",
   "instagramCta": "INSTAGRAMでもっとモチベーションを",
+  "appPromoTitle": "トレーニングメニューを持って行こう。",
+  "appPromoText": "種目・セット・休憩をスマホで管理。無料・登録不要。アプリはポルトガル語です。",
   "dark": "ダークモード",
   "light": "ライトモード",
   "sound": "サウンド",

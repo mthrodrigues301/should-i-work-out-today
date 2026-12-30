@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.it = {
   "space": "SPAZIO",
   "share": "CONDIVIDI",
   "instagramCta": "PIÙ MOTIVAZIONE SU INSTAGRAM",
+  "appPromoTitle": "TI ALLENI? PORTA LA TUA SCHEDA.",
+  "appPromoText": "Esercizi, serie e recupero sul telefono. Gratis e senza registrazione. App in portoghese.",
   "dark": "MODALITÀ SCURA",
   "light": "MODALITÀ CHIARA",
   "sound": "SUONO",

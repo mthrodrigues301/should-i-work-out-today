@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.en = {
   "space": "SPACE",
   "share": "SHARE",
   "instagramCta": "MORE MOTIVATION ON INSTAGRAM",
+  "appPromoTitle": "READY TO TRAIN? TAKE YOUR PLAN.",
+  "appPromoText": "Exercises, sets, and rest on your phone. Free, no sign-up. App in Portuguese.",
   "dark": "DARK MODE",
   "light": "LIGHT MODE",
   "sound": "SOUND",

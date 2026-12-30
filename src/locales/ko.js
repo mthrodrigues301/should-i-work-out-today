@@ -45,6 +45,8 @@ window.WORKOUT_LOCALES.ko = {
   "space": "스페이스",
   "share": "공유",
   "instagramCta": "INSTAGRAM에서 더 많은 동기부여 받기",
+  "appPromoTitle": "운동하러 가나요? 루틴을 챙기세요.",
+  "appPromoText": "운동, 세트, 휴식을 휴대폰으로. 무료, 가입 불필요. 앱은 포르투갈어로 제공됩니다.",
   "dark": "다크 모드",
   "light": "라이트 모드",
   "sound": "소리",
