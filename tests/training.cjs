@@ -130,3 +130,24 @@ test('finishes the workout when the last pending sets are removed and never goes
   assert.equal(session.elapsed,2500);
   assert.equal(session.startedAt,null);
 });
+
+test('records load per set, trims on undo and follows a reordered exercise',()=>{
+  assert.deepEqual(Training.setEntry('42,5','8'),{kg:42.5,reps:8});
+  assert.equal(Training.setEntry('',' '),null);
+  assert.equal(Training.setEntry('1,2,3',''),null);
+  const session={current:0};
+  Training.recordSets(session,0,1,3,{kg:40,reps:10});
+  assert.deepEqual(session.log[0],[null,{kg:40,reps:10},{kg:40,reps:10}]);
+  Training.trimSets(session,0,2);
+  assert.equal(session.log[0].length,2);
+  Training.moveSession(session,0,1);
+  assert.equal(session.log[1].length,2);
+});
+
+test('rolls over to a new day unless a workout was used in the last hours',()=>{
+  const now=100*3600000;
+  assert.equal(Training.shouldRollOver('2026-12-30','2026-12-30',null,now),false);
+  assert.equal(Training.shouldRollOver('2026-12-30','2026-12-31',null,now),true);
+  assert.equal(Training.shouldRollOver('2026-12-30','2026-12-31',{updatedAt:now-3600000},now),false);
+  assert.equal(Training.shouldRollOver('2026-12-30','2026-12-31',{updatedAt:now-5*3600000},now),true);
+});

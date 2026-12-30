@@ -21,13 +21,19 @@ const Training={
   return updated;
  },
  complete(t,now){if(t.startedAt!==null)t.elapsed+=Math.max(0,now-t.startedAt);t.startedAt=null;t.rest=null;t.completedAt=now;t.outcome='complete';t.focus=false},
+ /* What was lifted in each set. Blank fields are simply not recorded. */
+ setEntry(kgText,repsText){const kgValue=String(kgText??'').trim().replace(',','.'),repsValue=String(repsText??'').trim(),kg=/^\d{1,4}(\.\d{1,2})?$/.test(kgValue)?Number(kgValue):null,reps=/^\d{1,3}$/.test(repsValue)?Number(repsValue):null;return kg===null&&reps===null?null:{kg,reps}},
+ recordSets(t,i,from,to,entry){const sets=[...(t.log?.[i]||[])].slice(0,from);while(sets.length<from)sets.push(null);while(sets.length<to)sets.push(entry);t.log={...t.log,[i]:sets}},
+ trimSets(t,i,count){if(t.log?.[i])t.log={...t.log,[i]:t.log[i].slice(0,count)}},
+ /* Same day, or a workout still in use around midnight, keeps the screen as it is. */
+ shouldRollOver(openDate,today,t,now=Date.now()){return openDate!==today&&!(t&&now-(Number(t.updatedAt)||0)<4*3600000)},
  resumeDay(sessions,week){const entry=Object.entries(sessions||{}).filter(([key,value])=>key.startsWith(week+':')&&value&&!value.finished&&(value.startedAt!==null||Number(value.elapsed)>0||Number.isInteger(value.current))).sort((a,b)=>(Number(b[1].updatedAt)||Number(b[1].startedAt)||Number(b[1].elapsed)||0)-(Number(a[1].updatedAt)||Number(a[1].startedAt)||Number(a[1].elapsed)||0))[0];if(!entry)return null;const day=Number(entry[0].slice(week.length+1));return Number.isInteger(day)&&day>=0&&day<=6?day:null},
  count(t,i,ex,done){if(done.includes(i))return this.totalSets(ex);return Math.min(this.totalSets(ex),Math.max(0,Number(t?.sets?.[i])||0))},
  next(items,done,after=-1){for(let step=1;step<=items.length;step++){const i=(after+step)%items.length;if(!done.includes(i))return i}return -1},
  movedIndex(i,from,to){if(!Number.isInteger(i))return i;if(i===from)return to;if(from<i&&i<=to)return i-1;if(to<=i&&i<from)return i+1;return i},
  moveItem(items,from,to){const copy=[...items];copy.splice(to,0,copy.splice(from,1)[0]);return copy},
  /* Progress is stored by position, so every stored index must follow its exercise. */
- moveSession(t,from,to){if(!t||typeof t!=='object')return t;const at=i=>this.movedIndex(i,from,to);if(t.sets)t.sets=Object.fromEntries(Object.entries(t.sets).map(([i,count])=>[at(Number(i)),count]));if(t.setTotals)t.setTotals=Object.fromEntries(Object.entries(t.setTotals).map(([i,total])=>[at(Number(i)),total]));t.current=at(t.current);if(t.rest){t.rest.exercise=at(t.rest.exercise);t.rest.nextExercise=at(t.rest.nextExercise)}if(t.exerciseTimer)t.exerciseTimer.exercise=at(t.exerciseTimer.exercise);return t},
+ moveSession(t,from,to){if(!t||typeof t!=='object')return t;const at=i=>this.movedIndex(i,from,to);if(t.sets)t.sets=Object.fromEntries(Object.entries(t.sets).map(([i,count])=>[at(Number(i)),count]));if(t.setTotals)t.setTotals=Object.fromEntries(Object.entries(t.setTotals).map(([i,total])=>[at(Number(i)),total]));if(t.log)t.log=Object.fromEntries(Object.entries(t.log).map(([i,sets])=>[at(Number(i)),sets]));t.current=at(t.current);if(t.rest){t.rest.exercise=at(t.rest.exercise);t.rest.nextExercise=at(t.rest.nextExercise)}if(t.exerciseTimer)t.exerciseTimer.exercise=at(t.exerciseTimer.exercise);return t},
  cycleMembers(items,i){const cycle=items[i]?.cycle;if(!cycle)return [];return items.map((item,index)=>item?.cycle===cycle?index:-1).filter(index=>index>=0)},
  nextCycle(items,counts,members,after){if(members.length<2)return -1;const minimum=Math.min(...members.map(i=>Math.max(0,Number(counts?.[i])||0)));for(let step=1;step<=members.length;step++){const i=members[(members.indexOf(after)+step+members.length)%members.length];if((Number(counts?.[i])||0)<this.totalSets(items[i])&&(Number(counts?.[i])||0)===minimum)return i}return -1},
  predictNext(t,items,done,i,all=false){if(!t||!items[i])return this.next(items,done,i);const copy={...t,startedAt:0,finished:false,rest:null,sets:{...(t.sets||{})}};this.mark(copy,items,done,i,all,0,0);return copy.finished?-1:copy.current},

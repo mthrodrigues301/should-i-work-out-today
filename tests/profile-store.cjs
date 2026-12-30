@@ -56,3 +56,8 @@ test('reads existing single-area pain entries in the new format', () => {
   values.set(Profile.KEY, JSON.stringify({ '2026-10-23': { weightKg: 72, mood: 'good', painStatus: 'yes', painArea: 'back', painLevel: 6, updatedAt: 1 } }));
   assert.deepEqual(Profile.get('2026-10-23').painEntries, [{ area: 'back', level: 6 }]);
 });
+
+test('saves mood and pain without a weight', () => {
+  const saved = Profile.save('2026-12-30', '', 'tired', 'no');
+  assert.equal(saved.weightKg, null);
+});

@@ -2,7 +2,7 @@
   --ink: #11110f;
   --paper: #f1efe8;
   --acid: #eaff38;
-  --muted: #77766f;
+  --muted: #65645d;
   --line: rgba(17, 17, 15, 0.2);
 }
 
@@ -116,7 +116,7 @@ footer {
   border: 0;
 }
 
-.sound-toggle { display: flex; align-items: center; gap: 7px; }
+.sound-toggle { display: flex; align-items: center; gap: 7px; min-height: 44px; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #a8a8a1; }
 .sound-toggle[aria-pressed="true"] .status-dot { background: #38c95c; box-shadow: 0 0 0 4px rgba(56,201,92,.13); }
 
@@ -516,3 +516,15 @@ body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}dialog[open]{ove
 .app-promo:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 @media(hover:hover){.app-promo:hover{border-color:var(--ink)}}
 @media(max-width:900px){.hero-actions{flex-wrap:wrap}.app-promo{flex:1 1 100%;max-width:470px;margin:12px 0 0}}
+
+@media (max-width: 380px) {
+  .topbar { padding-left: calc(14px + env(safe-area-inset-left, 0px)); padding-right: calc(14px + env(safe-area-inset-right, 0px)); }
+  .top-actions { gap: 6px; }
+  .sound-toggle, .language-picker select { letter-spacing: .04em; }
+  .brand { gap: 7px; }
+}
+@media (max-width: 340px) {
+  .brand { font-size: 10px; }
+  .sound-toggle { padding-inline: 2px; }
+  .language-picker select { padding-right: 4px; padding-left: 5px; }
+}

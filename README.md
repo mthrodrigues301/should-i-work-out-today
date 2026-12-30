@@ -153,7 +153,7 @@ Validation: `npm test` and `npm run build`; local browser flow from motivation t
 
 ### Local training history
 
-The workout menu includes **Histórico**. Completed sessions save the completion date, total time, workout title, and a snapshot of the exercises and completed sets. The “Não vou treinar” action is only available for the current day and requires a reason; it records an absence for that calendar date. The history is local to the browser, supports no cloud syncing, and preserves one final status per date: a subsequent completed workout replaces an earlier absence on the same day.
+The workout menu includes **Histórico**. Completed sessions save the completion date, total time, workout title, and a snapshot of the exercises and completed sets. The “Não vou treinar” action is only available for the current day and requires a reason; it records an absence for that calendar date. The history is local to the browser, supports no cloud syncing, and preserves one final status per date: a subsequent completed workout replaces an earlier absence on the same day, and an absence never replaces a workout. Each set can record load and reps; the history page shows the best load per workout. **Menu → Backup** saves and restores all local training data in one file (push tokens and consent are excluded; history is merged on restore).
 
 ### Expiry push reminders (branch only)
 

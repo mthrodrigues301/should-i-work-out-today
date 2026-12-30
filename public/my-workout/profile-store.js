@@ -27,17 +27,17 @@
   };
   const get = (date) => validDate(date) ? normalize(read()[date] || null) : null;
   const save = (date, weightKg, mood, painStatus = 'no', painInput = '', painLevel = '', updatedAt = Date.now()) => {
-    const weight = Number(weightKg);
+    const weight = weightKg === '' || weightKg === null || weightKg === undefined ? null : Number(weightKg);
     const pains = Array.isArray(painInput) ? painInput.map(({ area, level }) => ({ area, level: Number(level) }))
       : painStatus === 'yes' && painInput ? [{ area: painInput, level: Number(painLevel) }] : [];
     const validPains = pains.length > 0 && pains.every(({ area, level }) => PAIN_AREAS.includes(area) && Number.isInteger(level) && level >= 1 && level <= 10)
       && new Set(pains.map(({ area }) => area)).size === pains.length;
-    if (!validDate(date) || !Number.isFinite(weight) || weight < 1 || weight > 500 || !MOODS.includes(mood)
+    if (!validDate(date) || (weight !== null && (!Number.isFinite(weight) || weight < 1 || weight > 500)) || !MOODS.includes(mood)
       || !['yes', 'no'].includes(painStatus)
       || (painStatus === 'yes' && !validPains)) {
       throw new Error('Confira a data, o peso, o sentimento e as informações sobre dor.');
     }
-    const value = { weightKg: Math.round(weight * 10) / 10, mood, painStatus, painEntries: painStatus === 'yes' ? pains : [], painArea: painStatus === 'yes' ? pains[0].area : '', painLevel: painStatus === 'yes' ? pains[0].level : null, updatedAt };
+    const value = { weightKg: weight === null ? null : Math.round(weight * 10) / 10, mood, painStatus, painEntries: painStatus === 'yes' ? pains : [], painArea: painStatus === 'yes' ? pains[0].area : '', painLevel: painStatus === 'yes' ? pains[0].level : null, updatedAt };
     const all = read();
     all[date] = value;
     root.localStorage.setItem(KEY, JSON.stringify(all));

@@ -40,3 +40,21 @@ test('changing the mind removes only the recorded absence',()=>{
  assert.equal(history.read()['2026-10-16'].reason,'Descanso');
  assert.equal(history.removeAbsence('2026-10-15'),false);
 });
+
+test('an absence never replaces a workout done on the same day',()=>{
+ database={};const completedAt=new Date(2026,9,15,21).getTime(),workout={title:'A',items:[{name:'Supino',sets:'1',reps:'8'}]};
+ history.logCompletion({finished:true,completedAt,elapsed:1,sets:{0:1}},workout,4);
+ assert.throws(()=>history.logAbsence('2026-10-15','Cansaço',workout,4),/já tem um treino/);
+ assert.equal(history.read()['2026-10-15'].kind,'trained');
+ assert.equal(history.removeCompletion(completedAt+1),false);
+ assert.equal(history.removeCompletion(completedAt),true);
+});
+
+test('keeps loads per set, finds the last log by name and lists the best load of each day',()=>{
+ database={};const log=(d,name,sets)=>history.logCompletion({finished:true,completedAt:new Date(2026,9,d,12).getTime(),elapsed:1,sets:{0:2},log:{0:sets}},{title:'A',items:[{name,sets:'2',reps:'8'}]},1);
+ log(1,'Supino reto',[{kg:40,reps:10},{kg:42.5,reps:8}]);log(8,'SUPINO  RETO',[{kg:45,reps:6},null]);
+ assert.equal(history.lastLog('supino reto').date,'2026-10-08');
+ assert.deepEqual(history.progress()[0].points.map(p=>p.kg),[42.5,45]);
+ assert.equal(history.formatSet({kg:42.5,reps:8}),'42,5 kg × 8');
+ assert.equal(history.lastLog('Remada'),null);
+});
