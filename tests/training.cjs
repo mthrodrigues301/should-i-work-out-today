@@ -92,3 +92,41 @@ test('reordering exercises keeps progress, sets, rest and timer on the same exer
   assert.equal(Training.movedIndex(null,0,2),null);
   assert.equal(items.map(i=>i.name).join(''),'abcd');
 });
+
+test('adjusts sets for the running session without changing the saved plan',()=>{
+  const workout={title:'T',items:[{name:'A',sets:'3',reps:'8'},{name:'B',sets:'2',reps:'8'}]};
+  const session={startedAt:1000,elapsed:0,current:0,sets:{0:1}};
+  assert.deepEqual(Training.adjustSets(session,workout,[],0,1),[]);
+  assert.equal(Training.sessionWorkout(workout,session).items[0].sets,'4');
+  assert.equal(workout.items[0].sets,'3');
+  Training.moveSession(session,0,1);
+  assert.deepEqual(session.setTotals,{1:4});
+});
+
+test('completes an exercise when sets drop to those already done, and reopens it for an extra set',()=>{
+  const workout={title:'T',items:[{name:'A',sets:'3',reps:'8'},{name:'B',sets:'2',reps:'8'}]};
+  const session={startedAt:1000,elapsed:0,current:0,sets:{0:2},rest:{exercise:0,nextExercise:0,betweenExercises:false}};
+  let done=Training.adjustSets(session,workout,[],0,-1);
+  assert.deepEqual(done,[0]);
+  assert.equal(session.current,1);
+  assert.equal(session.rest.betweenExercises,true);
+  done=Training.adjustSets(session,workout,done,0,1);
+  assert.deepEqual(done,[]);
+  assert.equal(session.current,0);
+  assert.equal(session.sets[0],2);
+  assert.equal(session.rest.betweenExercises,false);
+});
+
+test('finishes the workout when the last pending sets are removed and never goes below one set',()=>{
+  const workout={title:'T',items:[{name:'A',sets:'2',reps:'8'}]};
+  const session={startedAt:1000,elapsed:500,current:0,sets:{}};
+  Training.adjustSets(session,workout,[],0,-1);
+  assert.deepEqual(Training.adjustSets(session,workout,[],0,-1),[]);
+  assert.equal(session.setTotals[0],1);
+  Training.adjustSets(session,workout,[],0,1);
+  session.sets[0]=1;
+  assert.deepEqual(Training.adjustSets(session,workout,[],0,-1,3000),[0]);
+  assert.equal(session.finished,true);
+  assert.equal(session.elapsed,2500);
+  assert.equal(session.startedAt,null);
+});
