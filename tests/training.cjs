@@ -75,3 +75,20 @@ test('predicts the next exercise from the actual series or cycle order without c
   session.sets[0]=1;
   assert.equal(Training.predictNext(session,items,[],0),1);
 });
+
+test('reordering exercises keeps progress, sets, rest and timer on the same exercise',()=>{
+  const items=['a','b','c','d'].map(name=>({name,sets:'3',reps:'10'}));
+  for(let from=0;from<4;from++)for(let to=0;to<4;to++){
+    const moved=Training.moveItem(items,from,to);
+    items.forEach((item,i)=>assert.equal(moved[Training.movedIndex(i,from,to)],item));
+    const t=Training.moveSession({current:1,sets:{0:3,1:2},rest:{exercise:0,nextExercise:1},exerciseTimer:{exercise:1}},from,to);
+    assert.equal(moved[t.current].name,'b');
+    assert.equal(t.sets[moved.indexOf(items[0])],3);
+    assert.equal(t.sets[moved.indexOf(items[1])],2);
+    assert.equal(moved[t.rest.exercise].name,'a');
+    assert.equal(moved[t.rest.nextExercise].name,'b');
+    assert.equal(moved[t.exerciseTimer.exercise].name,'b');
+  }
+  assert.equal(Training.movedIndex(null,0,2),null);
+  assert.equal(items.map(i=>i.name).join(''),'abcd');
+});
