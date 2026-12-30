@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.ko = {
   "lang": "ko",
   "seoTitle": "Should I Work Out Today? 네 — 오늘의 운동 동기부여",
   "seoDescription": "운동할 동기가 필요하신가요? 오늘 몸을 움직이고 더 강해질 새로운 이유를 만나보세요.",
-  "privacy": "개인정보",
+  "themeLight": "라이트", "themeDark": "다크", "privacy": "개인정보",
   "consentTitle": "개인정보는 직접 선택하세요",
   "consentText": "설정 저장에 필요한 저장소를 사용합니다. 분석과 광고는 허용한 경우에만 활성화됩니다.",
   "acceptAll": "모두 허용",

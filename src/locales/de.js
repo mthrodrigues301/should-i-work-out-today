@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.de = {
   "lang": "de",
   "seoTitle": "Should I Work Out Today? Ja — Motivation fürs Training",
   "seoDescription": "Brauchst du Motivation fürs Training? Hol dir einen neuen Grund, dich zu bewegen und heute stärker zu werden.",
-  "privacy": "DATENSCHUTZ",
+  "themeLight": "HELL", "themeDark": "DUNKEL", "privacy": "DATENSCHUTZ",
   "consentTitle": "DEINE PRIVATSPHÄRE, DEINE WAHL",
   "consentText": "Notwendiger Speicher sichert deine Einstellungen. Analyse und Werbung werden nur mit deiner Erlaubnis aktiviert.",
   "acceptAll": "ALLE AKZEPTIEREN",

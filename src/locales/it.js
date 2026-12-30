@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.it = {
   "lang": "it",
   "seoTitle": "Should I Work Out Today? Sì — Motivazione per allenarti",
   "seoDescription": "Ti serve motivazione per allenarti? Scopri un nuovo motivo per muoverti e diventare più forte oggi.",
-  "privacy": "PRIVACY",
+  "themeLight": "CHIARO", "themeDark": "SCURO", "privacy": "PRIVACY",
   "consentTitle": "LA TUA PRIVACY, LA TUA SCELTA",
   "consentText": "Usiamo lo spazio necessario per le preferenze. Analytics e annunci si attivano solo con il tuo permesso.",
   "acceptAll": "ACCETTA TUTTO",

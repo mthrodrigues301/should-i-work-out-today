@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.zh = {
   "lang": "zh-CN",
   "seoTitle": "Should I Work Out Today? 是 — 今天的健身动力",
   "seoDescription": "需要健身动力吗？获得一个全新的理由，今天就开始运动，让自己变得更强。",
-  "privacy": "隐私",
+  "themeLight": "浅色", "themeDark": "深色", "privacy": "隐私",
   "consentTitle": "你的隐私，由你选择",
   "consentText": "我们使用必要的存储来保存偏好。分析和广告仅在你允许后启用。",
   "acceptAll": "全部接受",

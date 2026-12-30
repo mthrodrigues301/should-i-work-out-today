@@ -1,6 +1,6 @@
 /* Local backup file. Push tokens and consent never leave the device in it. */
 const WorkoutBackup=(()=>{
- const REPLACED=['mt-plan','mt-progress','mt-sessions','mt-rest-seconds','mt-sound'],MERGED=['mt-history-v1','mt-profile-v1','workout-completions-v1'],CHECKINS='workout-check-ins-v1';
+ const REPLACED=['mt-plan','mt-progress','mt-sessions','mt-rest-seconds','mt-sound','mt-awake'],MERGED=['mt-history-v1','mt-profile-v1','workout-completions-v1'],CHECKINS='workout-check-ins-v1';
  const isObject=value=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
  const get=(storage,key)=>{try{return JSON.parse(storage.getItem(key)??'null')}catch{return null}};
  const isBackup=value=>isObject(value)&&value.app==='my-workout'&&value.type==='backup'&&isObject(value.data);

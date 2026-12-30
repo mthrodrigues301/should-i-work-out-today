@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.en = {
   "lang": "en",
   "seoTitle": "Should I Work Out Today? Yes — Workout Motivation",
   "seoDescription": "Need motivation to work out? Get a fresh reason to move, train, and feel stronger today. The answer is always yes.",
-  "privacy": "PRIVACY",
+  "themeLight": "LIGHT", "themeDark": "DARK", "privacy": "PRIVACY",
   "consentTitle": "YOUR PRIVACY, YOUR CHOICE",
   "consentText": "We use necessary storage for your preferences. Analytics and ads will only be enabled with your permission.",
   "acceptAll": "ACCEPT ALL",

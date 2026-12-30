@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.pt = {
   "lang": "pt-BR",
   "seoTitle": "Should I Work Out Today? Sim — Motivação para treinar",
   "seoDescription": "Está sem motivação para treinar? Receba um novo motivo, levante e comece. A resposta é sempre sim.",
-  "privacy": "PRIVACIDADE",
+  "themeLight": "CLARO", "themeDark": "ESCURO", "privacy": "PRIVACIDADE",
   "consentTitle": "SUA PRIVACIDADE, SUA ESCOLHA",
   "consentText": "Usamos armazenamento necessário para suas preferências. Analytics e anúncios só serão ativados com sua permissão.",
   "acceptAll": "ACEITAR TODOS",

@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.es = {
   "lang": "es",
   "seoTitle": "Should I Work Out Today? Sí — Motivación para entrenar",
   "seoDescription": "¿Necesitas motivación para entrenar? Recibe una nueva razón para moverte y sentirte más fuerte. La respuesta siempre es sí.",
-  "privacy": "PRIVACIDAD",
+  "themeLight": "CLARO", "themeDark": "OSCURO", "privacy": "PRIVACIDAD",
   "consentTitle": "TU PRIVACIDAD, TU ELECCIÓN",
   "consentText": "Usamos almacenamiento necesario para tus preferencias. Analytics y anuncios solo se activarán con tu permiso.",
   "acceptAll": "ACEPTAR TODO",

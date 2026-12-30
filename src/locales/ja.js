@@ -17,7 +17,7 @@ window.WORKOUT_LOCALES.ja = {
   "lang": "ja",
   "seoTitle": "Should I Work Out Today? はい — 今日のトレーニング習慣",
   "seoDescription": "トレーニングのやる気が出ない日に、新しい理由を見つけて身体を動かそう。答えはいつも、はい。",
-  "privacy": "プライバシー",
+  "themeLight": "ライト", "themeDark": "ダーク", "privacy": "プライバシー",
   "consentTitle": "プライバシーはあなたが選べます",
   "consentText": "設定の保存に必要なストレージを使用します。分析と広告は許可された場合のみ有効になります。",
   "acceptAll": "すべて許可",
