@@ -151,3 +151,10 @@ test('rolls over to a new day unless a workout was used in the last hours',()=>{
   assert.equal(Training.shouldRollOver('2026-12-30','2026-12-31',{updatedAt:now-3600000},now),false);
   assert.equal(Training.shouldRollOver('2026-12-30','2026-12-31',{updatedAt:now-5*3600000},now),true);
 });
+
+test('summarizes the next set and workout progress for the rest notification',()=>{
+  const items=[{name:'Supino',sets:'4',reps:'8'},{name:'Remada',sets:'1',reps:'8'}];
+  assert.equal(Training.restSummary({sets:{0:2},rest:{exercise:0,nextExercise:0}},items,[]),'A seguir: Supino · série 3 de 4\n0 de 2 exercícios concluídos');
+  assert.equal(Training.restSummary({sets:{0:4},rest:{exercise:0,nextExercise:1}},items,[0]),'A seguir: Remada\n1 de 2 exercícios concluídos');
+  assert.equal(Training.restSummary({rest:null},items,[]),'');
+});

@@ -7,6 +7,7 @@ self.addEventListener("push", (event) => {
       const visible = windows.some((client) => client.visibilityState === "visible");
       const existing = await self.registration.getNotifications({ tag });
       if (visible || existing.length) return;
+      data.body = await restProgress(tag.slice("workout-rest-".length)) || data.body;
     }
     await self.registration.showNotification(data.title || "YES. TIME TO WORK OUT.", {
       body: data.body || "Your daily reason to move is here.",
@@ -19,6 +20,17 @@ self.addEventListener("push", (event) => {
   })());
 });
 
+/* Written by the app when the rest starts; ignored if it belongs to another rest. */
+async function restProgress(nonce) {
+  try {
+    const saved = await (await caches.open("mt-rest-progress")).match("/my-workout/__rest-progress");
+    const progress = await saved?.json();
+    return progress?.nonce === nonce && typeof progress.body === "string" ? progress.body : "";
+  } catch {
+    return "";
+  }
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const requested = new URL(event.notification.data?.url || "/", self.location.origin);
@@ -29,7 +41,7 @@ self.addEventListener("notificationclick", (event) => {
   }));
 });
 
-const TRAINING_CACHE='siwt-training-v23';
+const TRAINING_CACHE='siwt-training-v24';
 const TRAINING_CORE_ASSETS=['/my-workout','/my-workout/style.css','/my-workout/design.css','/my-workout/theme.js','/my-workout/icons.js','/my-workout/text.js','/my-workout/workout-plan.js','/my-workout/share-format.js','/my-workout/backup-store.js','/my-workout/app.js','/my-workout/history.js','/my-workout/history-store.js','/my-workout/profile-store.js','/my-workout/history','/my-workout/training.js','/my-workout/validity.js','/my-workout/expiry-push.js','/my-workout/rest-push.js','/my-workout/sound.js','/workout-history.js'];
 const TRAINING_OPTIONAL_ASSETS=['/my-workout/analytics.js','/assets/fonts/anton-latin-400-normal.woff2','/assets/images/favicon.svg','/my-workout/icon-192.png','/my-workout/icon-512.png','/my-workout/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(TRAINING_CACHE);const save=async asset=>{const response=await fetch(asset);if(!response.ok)throw new Error(`Unable to cache ${asset}: ${response.status}`);await cache.put(asset,withoutRedirect(response))};await Promise.all(TRAINING_CORE_ASSETS.map(save));await Promise.all(TRAINING_OPTIONAL_ASSETS.map(asset=>save(asset).catch(()=>{})));await self.skipWaiting()})()));

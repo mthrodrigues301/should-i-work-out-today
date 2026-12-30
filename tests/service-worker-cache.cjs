@@ -176,3 +176,16 @@ test('precache also stores a clean response when the host redirects a canonical 
   assert.equal(cachedHome.redirected, false);
   assert.equal(await cachedHome.text(), 'redirected /my-workout');
 });
+
+test('shows the locally saved progress only for the matching rest push', async () => {
+  const worker = setupServiceWorker();
+  worker.entries.set('/my-workout/__rest-progress', new Response(JSON.stringify({ nonce: 'abc', body: 'A seguir: Supino' })));
+  const push = async (nonce) => {
+    const event = { waits: [], waitUntil(promise) { this.waits.push(promise); }, data: { json: () => ({ title: 'Descanso concluído', body: 'Hora da próxima série.', tag: `workout-rest-${nonce}` }) } };
+    worker.listeners.push(event);
+    await Promise.all(event.waits);
+  };
+  await push('abc');
+  await push('old');
+  assert.deepEqual(worker.notifications.map((item) => item.body), ['A seguir: Supino', 'Hora da próxima série.']);
+});

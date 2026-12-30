@@ -37,6 +37,8 @@ const Training={
  cycleMembers(items,i){const cycle=items[i]?.cycle;if(!cycle)return [];return items.map((item,index)=>item?.cycle===cycle?index:-1).filter(index=>index>=0)},
  nextCycle(items,counts,members,after){if(members.length<2)return -1;const minimum=Math.min(...members.map(i=>Math.max(0,Number(counts?.[i])||0)));for(let step=1;step<=members.length;step++){const i=members[(members.indexOf(after)+step+members.length)%members.length];if((Number(counts?.[i])||0)<this.totalSets(items[i])&&(Number(counts?.[i])||0)===minimum)return i}return -1},
  predictNext(t,items,done,i,all=false){if(!t||!items[i])return this.next(items,done,i);const copy={...t,startedAt:0,finished:false,rest:null,sets:{...(t.sets||{})}};this.mark(copy,items,done,i,all,0,0);return copy.finished?-1:copy.current},
+ /* Progress line for the rest notification: what comes next and how much of the workout is done. */
+ restSummary(t,items,done){const i=t?.rest?.nextExercise??t?.rest?.exercise,item=items[i];if(!item)return '';const total=this.totalSets(item),sets=total>1?` · série ${Math.min(total,this.count(t,i,item,done)+1)} de ${total}`:'';return `A seguir: ${item.name}${sets}\n${done.length} de ${items.length} exercícios concluídos`},
  restLeft(t,now=Date.now()){return t?.rest?Math.max(0,t.rest.end===null?t.rest.remaining:t.rest.end-now):0},
  mark(t,items,done,i,all,restSeconds,now=Date.now()){
   if(!t||t.startedAt===null||done.includes(i)||!items[i])return done;
