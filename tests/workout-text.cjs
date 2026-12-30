@@ -14,3 +14,8 @@ test('cleans persisted workout names and uses readable fallbacks', () => {
   assert.equal(plan[1].items[0].name, 'Exercício');
   assert.equal(plan[1].items[0].reps, '8–12');
 });
+
+test('keeps spaces and line breaks while the user is typing', () => {
+  assert.equal(WorkoutText.removeEmoji('Full Body \n'), 'Full Body \n');
+  assert.equal(WorkoutText.removeEmoji('Peito 💪 '), 'Peito  ');
+});

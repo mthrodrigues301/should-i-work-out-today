@@ -528,3 +528,6 @@ body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}dialog[open]{ove
   .sound-toggle { padding-inline: 2px; }
   .language-picker select { padding-right: 4px; padding-left: 5px; }
 }
+
+/* Every button answers the touch itself, before its result is ready. */
+.menu-toggle:active, .sound-toggle:active, .navigation-menu-settings button:active, .share-options button:active, .consent-actions button:active, .panel-close:active, .app-promo:active { opacity: .55; }

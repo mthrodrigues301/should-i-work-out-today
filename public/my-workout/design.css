@@ -69,3 +69,9 @@ body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}dialog[open]{ove
 .history-details li{flex-wrap:wrap}.history-details li small{flex-basis:100%;color:var(--muted);font-size:12px}
 .load-progress{margin-top:36px}.load-progress h2{margin:0 0 10px;font-size:21px}.load-progress p{color:var(--muted);font-size:13px;line-height:1.5}.load-progress select{box-sizing:border-box;width:100%;margin-top:8px;font-size:16px}.load-progress li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:12px 0;font-size:13px}.load-progress li span{color:var(--muted)}.load-progress li i{display:block;height:10px;background:linear-gradient(#829c28,#829c28) left/var(--load) 100% no-repeat,var(--surface)}
 .train-bar #train{width:auto}#plan-menu-title+.backup-actions{margin-top:14px}.action-dock .primary{user-select:none;-webkit-user-select:none}
+
+/* Every button answers the touch itself, before its result is ready. */
+button,select,summary{touch-action:manipulation}.order-handle{touch-action:none}
+.primary:active:not(:disabled),.secondary:active:not(:disabled),.icon-button:active,.set-stepper button:active:not(:disabled),#days button:active,.theme-buttons button:active{transform:scale(.97);filter:brightness(.86)}
+li button:active,.card-links button:active,.preference-link:active,.undo-bar button:active,.workout-menu nav a:active{opacity:.55}
+.import-preview{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-left-width:4px;background:var(--surface);font-size:13px}.import-preview.ready{border-left-color:#829c28}.import-preview.attention{border-left-color:#c98a1b}.import-preview p{margin:4px 0 0;font-size:12px}.import-preview ul{margin:10px 0 0;padding:0;list-style:none}.import-preview li{padding:7px 0 0;border:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}

@@ -504,12 +504,17 @@ function dailyReminderEnabled(subscription) {
   let expiry=false;try{expiry=JSON.parse(localStorage.getItem("mt-expiry-push")||"null")?.enabled}catch{}
   const enabled=Boolean(subscription)&&!expiry;localStorage.setItem("workout-daily-push-enabled",String(enabled));return enabled;
 }
+let notificationsBusy = false;
+function showNotificationState(enabled) {
+  notificationButton.setAttribute("aria-pressed", String(enabled));
+  notificationLabel.textContent = enabled ? "ON" : "OFF";
+}
 async function updateNotificationState() {
   const registration = await getPushRegistration();
   const subscription = await registration?.pushManager.getSubscription();
   const enabled=Boolean(subscription)&&dailyReminderEnabled(subscription);
-  notificationButton.setAttribute("aria-pressed", String(enabled));
-  notificationLabel.textContent = enabled ? "ON" : "OFF";
+  /* A change in progress already shows its expected result. */
+  if (!notificationsBusy) showNotificationState(enabled);
   if (enabled) {
     await fetch("/api/notifications/subscribe", {
       method: "POST",
@@ -520,7 +525,13 @@ async function updateNotificationState() {
 }
 
 async function toggleNotifications() {
-  notificationButton.disabled = true;
+  if (notificationsBusy) return;
+  notificationsBusy = true;
+  notificationButton.setAttribute("aria-busy", "true");
+  /* Show the result at once; the final check below restores the real state if the request fails. */
+  const wasEnabled = notificationButton.getAttribute("aria-pressed") === "true";
+  if (wasEnabled || window.Notification?.permission === "granted") showNotificationState(!wasEnabled);
+  let confirmed = wasEnabled;
   try {
     const registration = await getPushRegistration();
     if (!registration) {
@@ -529,6 +540,8 @@ async function toggleNotifications() {
     }
     const existing = await registration.pushManager.getSubscription();
     if (existing && dailyReminderEnabled(existing)) {
+      confirmed = true;
+      showNotificationState(false);
       const response = await fetch("/api/notifications/subscribe", {
         method: "DELETE",
         headers: { "content-type": "application/json" },
@@ -536,6 +549,7 @@ async function toggleNotifications() {
       });
       if(!response.ok)throw new Error("Could not disable daily reminder");
       localStorage.setItem("workout-daily-push-enabled","false");
+      confirmed = false;
       showToast(localeData[currentLanguage].notificationsOff);
     } else {
       const permission = await Notification.requestPermission();
@@ -543,6 +557,8 @@ async function toggleNotifications() {
         showToast(localeData[currentLanguage].notificationsDenied);
         return;
       }
+      confirmed = false;
+      showNotificationState(true);
       const keyResponse = await fetch("/api/notifications/public-key");
       if (keyResponse.status === 503 || keyResponse.status === 404) {
         showToast(localeData[currentLanguage].notificationsUnavailable);
@@ -564,17 +580,22 @@ async function toggleNotifications() {
         throw new Error("Could not save push subscription");
       }
       localStorage.setItem("workout-daily-push-enabled","true");
+      confirmed = true;
       showToast(localeData[currentLanguage].notificationsOn);
     }
   } catch (error) {
     console.error(error);
     showToast(localeData[currentLanguage].error);
   } finally {
-    notificationButton.disabled = false;
+    notificationsBusy = false;
+    notificationButton.removeAttribute("aria-busy");
+    showNotificationState(confirmed);
     await updateNotificationState().catch(() => {});
   }
 }
 
+/* Safari only applies :active styles when the page listens for touches. */
+document.addEventListener("touchstart", () => {}, { passive: true });
 notificationButton.addEventListener("click", toggleNotifications);
 void updateNotificationState();
 
